@@ -1,12 +1,10 @@
 // Google sign-in for a desktop app (system browser, loopback address, PKCE) and two narrow permissions:
 // free/busy times without titles, and a calendar of Dream Stride's own.
 
-import http from "node:http";
-import { createHash, randomBytes } from "node:crypto";
+import { browserSignIn } from "./oauth.js";
 
 const SCOPES = ["https://www.googleapis.com/auth/calendar.freebusy", "https://www.googleapis.com/auth/calendar.app.created"];
 const CAL = "https://www.googleapis.com/calendar/v3";
-const b64 = (buf) => buf.toString("base64url");
 
 async function token(params) {
   const res = await fetch("https://oauth2.googleapis.com/token", { method: "POST", body: new URLSearchParams(params) });
@@ -17,35 +15,14 @@ async function token(params) {
 
 /** Opens the browser and resolves with a refresh token. */
 export async function signIn({ clientId, clientSecret, openBrowser }) {
-  const verifier = b64(randomBytes(48));
-  const state = b64(randomBytes(16));
-  const server = http.createServer();
-  await new Promise((ok, no) => server.once("error", no).listen(0, "127.0.0.1", ok));
-  const redirect = `http://127.0.0.1:${server.address().port}`;
-  let timer;
-  try {
-    const code = new Promise((ok, no) => {
-      timer = setTimeout(() => no(new Error("The Google sign-in wasn't finished within 5 minutes.")), 300_000);
-      server.on("request", (req, res) => {
-        const q = new URL(req.url, redirect).searchParams;
-        if (q.get("state") !== state) return res.writeHead(404).end();
-        res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", Connection: "close" }).end("<p style='font:16px system-ui;padding:40px'>You can close this tab and go back to Dream Stride.</p>");
-        q.get("code") ? ok(q.get("code")) : no(new Error("Google sign-in was cancelled."));
-      });
-    });
-    code.catch(() => {});
-    await openBrowser(`https://accounts.google.com/o/oauth2/v2/auth?${new URLSearchParams({
-      client_id: clientId, redirect_uri: redirect, response_type: "code", scope: SCOPES.join(" "), state,
-      code_challenge: b64(createHash("sha256").update(verifier).digest()), code_challenge_method: "S256", access_type: "offline", prompt: "consent",
-    })}`);
-    const data = await token({ client_id: clientId, client_secret: clientSecret, code: await code, code_verifier: verifier, grant_type: "authorization_code", redirect_uri: redirect });
-    const granted = (data.scope || "").split(" ");
-    if (!SCOPES.every((s) => granted.includes(s))) throw new Error("Dream Stride needs both calendar permissions. Connect again and tick both boxes.");
-    return data.refresh_token;
-  } finally {
-    clearTimeout(timer);
-    server.close();
-  }
+  const { code, verifier, redirect } = await browserSignIn({
+    name: "Google", authorizeUrl: "https://accounts.google.com/o/oauth2/v2/auth", openBrowser,
+    params: { client_id: clientId, scope: SCOPES.join(" "), access_type: "offline", prompt: "consent" },
+  });
+  const data = await token({ client_id: clientId, client_secret: clientSecret, code, code_verifier: verifier, grant_type: "authorization_code", redirect_uri: redirect });
+  const granted = (data.scope || "").split(" ");
+  if (!SCOPES.every((s) => granted.includes(s))) throw new Error("Dream Stride needs both calendar permissions. Connect again and tick both boxes.");
+  return data.refresh_token;
 }
 
 export class GoogleCalendar {

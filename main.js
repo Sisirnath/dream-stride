@@ -6,7 +6,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { randomUUID } from "node:crypto";
 import { openStore } from "./src/store.js";
-import { Trello } from "./src/trello.js";
+import { Trello, TrelloLogin, keyLogin, TRELLO_CALLBACK } from "./src/trello.js";
 import { GoogleCalendar, signIn } from "./src/google.js";
 import { ensureModel, stopModel, transcribe, voiceReady } from "./src/local.js";
 import { runAgent, toMarkdown, GOALS } from "./src/agent.js";
@@ -25,10 +25,14 @@ let store, win, tray, quitting = false;
 let cards = [], calendarBusy = [], fetchedAt = 0, google = null;
 let suggestions = [], skip = [], run = null, problem = "", prompt = null, model = { ok: false, message: "Starting the local AI…" };
 
-const live = () => Boolean(store.secret("trelloKey") && store.secret("trelloToken"));
+const live = () => Boolean(store.secret("trelloRefresh") || (store.secret("trelloKey") && store.secret("trelloToken")));
 const signedIn = () => Boolean(store.secret("googleRefresh"));
 const now = () => Date.now() + (live() || signedIn() ? 0 : demoShift);
-const trello = () => new Trello(store.secret("trelloKey"), store.secret("trelloToken"));
+let trelloLogin = null;
+const saveTrello = (trelloRefresh) => store.setSecrets({ trelloRefresh });
+const trello = () => new Trello(trelloLogin ??= store.secret("trelloRefresh")
+  ? new TrelloLogin({ clientId: store.secret("trelloId"), clientSecret: store.secret("trelloSecret"), refreshToken: store.secret("trelloRefresh"), save: saveTrello })
+  : keyLogin(store.secret("trelloKey"), store.secret("trelloToken")));
 const goals = () => (store.data.goals.length || live() ? store.data.goals : SAMPLE_GOALS);
 const planned = () => store.data.plan.filter((p) => p.status === "planned");
 const busy = () => [...calendarBusy, ...planned().map(({ start, end }) => ({ start, end }))];
@@ -53,7 +57,7 @@ function view() {
   const base = { settings, busy: busy(), entries, now: t };
   const today = entries.filter((e) => e.start >= startOfDay(t));
   return {
-    now: t, settings, sample: !live(), google: signedIn(), trello: live(), model, voice: voiceReady(), problem, prompt,
+    now: t, settings, sample: !live(), google: signedIn(), trello: live(), trelloCallback: TRELLO_CALLBACK, model, voice: voiceReady(), problem, prompt,
     areas: AREAS, categories: Object.keys(CATEGORIES),
     goals: goalProgress(goals(), entries, t), ownGoals: store.data.goals,
     slot: currentSlot(base),
@@ -235,10 +239,25 @@ const actions = {
     win.setAlwaysOnTop(s.onTop);
     store.save();
   },
+  async loginTrello({ id, secret }) {
+    const clientId = text(id, 200), clientSecret = text(secret, 400);
+    if (!clientId) throw new Error("Paste the client ID from the OAuth 2.0 tab of your Trello app.");
+    let refreshToken = "";
+    const login = new TrelloLogin({ clientId, clientSecret, save: (t) => { refreshToken = t; } });
+    await login.signIn((url) => shell.openExternal(url));
+    const found = await new Trello(login).openCards(); // proves it works before it is saved
+    store.setSecrets({ trelloId: clientId, trelloSecret: clientSecret, trelloRefresh: refreshToken, trelloKey: "", trelloToken: "" });
+    login.save = saveTrello;
+    trelloLogin = login;
+    cards = found; suggestions = []; skip = [];
+    await refresh(true);
+    win.show();
+  },
   async connectTrello({ key, token }) {
-    const t = new Trello(text(key, 200), text(token, 400));
-    const found = await t.openCards(); // proves they work before they are saved
-    store.setSecrets({ trelloKey: t.key, trelloToken: t.token });
+    const login = keyLogin(text(key, 200), text(token, 400));
+    const found = await new Trello(login).openCards(); // proves they work before they are saved
+    store.setSecrets({ trelloKey: text(key, 200), trelloToken: text(token, 400) });
+    trelloLogin = login;
     cards = found; suggestions = []; skip = [];
     await refresh(true);
   },
@@ -252,8 +271,8 @@ const actions = {
     win.show();
   },
   async disconnect({ which }) {
-    store.setSecrets(which === "trello" ? { trelloKey: "", trelloToken: "" } : { googleId: "", googleSecret: "", googleRefresh: "" });
-    if (which === "google") google = null; else cards = [];
+    store.setSecrets(which === "trello" ? { trelloKey: "", trelloToken: "", trelloId: "", trelloSecret: "", trelloRefresh: "" } : { googleId: "", googleSecret: "", googleRefresh: "" });
+    if (which === "google") google = null; else { cards = []; trelloLogin = null; }
     await refresh(true);
   },
   refresh: () => refresh(true),

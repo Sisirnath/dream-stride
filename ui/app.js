@@ -244,8 +244,11 @@ function connections() {
   return [
     h("div", { className: "card" }, h("h2", {}, "Trello"),
       S.trello ? [h("p", {}, `Connected. ${S.cardCount} open cards.`), h("div", { className: "row" }, h("button", { onclick: (e) => act("refresh", {}, e.target) }, "Refresh"), h("button", { onclick: () => act("disconnect", { which: "trello" }) }, "Disconnect"))]
-        : [h("p", { className: "soft" }, "The token gives full access to your Trello. It is stored encrypted on this computer and sent only to Trello."), secret("tkey", "API key"), secret("ttoken", "Token"),
-          h("button", { className: "primary", onclick: connect("connectTrello", "tkey", "ttoken", () => ({ key: drafts.tkey, token: drafts.ttoken })) }, "Connect Trello")]),
+        : [h("p", { className: "soft" }, "Your browser opens for the sign-in. Dream Stride gets your boards, cards and basic profile, not the rest of your account. Set this callback URL in your Trello app first:"),
+          h("p", {}, h("code", {}, S.trelloCallback)), secret("tid", "Client ID", "text"), secret("tsecret", "Client secret, only if your client is confidential"),
+          h("button", { className: "primary", onclick: connect("loginTrello", "tid", "tsecret", () => ({ id: drafts.tid, secret: drafts.tsecret })) }, "Connect Trello"),
+          h("details", {}, h("summary", {}, "Use an API key and token instead"), h("p", { className: "soft" }, "This token gives full access to your Trello. It is stored encrypted on this computer and sent only to Trello."), secret("tkey", "API key"), secret("ttoken", "Token"),
+            h("button", { onclick: connect("connectTrello", "tkey", "ttoken", () => ({ key: drafts.tkey, token: drafts.ttoken })) }, "Connect with a token"))]),
     h("div", { className: "card" }, h("h2", {}, "Google Calendar"),
       S.google ? [h("p", {}, "Connected. Dream Stride sees when you're busy, not what your events are."), h("button", { onclick: () => act("disconnect", { which: "google" }) }, "Disconnect")]
         : [h("p", { className: "soft" }, "Your browser opens for the sign-in. Dream Stride sees when you're busy, not what your events are."), secret("gid", "Desktop client ID", "text"), secret("gsecret", "Client secret"),

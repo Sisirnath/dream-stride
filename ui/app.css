@@ -60,3 +60,5 @@ code { font: 13px ui-monospace, Menlo, Consolas, monospace; }
 .setrow { padding: 8px 0; border-top: 1px solid var(--line); }
 .producing { background: var(--producing); } .reasoning { background: var(--reasoning); } .researching { background: var(--researching); } .reading { background: var(--reading); } .health { background: var(--health); } .other { background: var(--other); }
 @media (prefers-reduced-motion: no-preference) { .busy::after { content: "…"; animation: blink 1.2s infinite; } @keyframes blink { 50% { opacity: .2; } } }
+details { margin-top: 12px; }
+summary { cursor: pointer; font-size: 13px; color: var(--soft); margin-bottom: 8px; }

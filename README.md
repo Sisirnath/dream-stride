@@ -59,7 +59,7 @@ Tested on macOS with Apple silicon. Windows isn't tested yet, and voice looks fo
 
 It starts with sample cards. Connect your own in **Settings**:
 
-- **Trello:** an [API key and token](https://support.atlassian.com/trello/docs/getting-started-with-trello-rest-api/). The token gives full access to your Trello, so treat it like a password.
+- **Trello:** an app from [trello.com/apps/admin](https://trello.com/apps/admin) with a public [OAuth 2.0 client](https://developer.atlassian.com/cloud/trello/guides/rest-api/oauth-2-client-configuration/), the callback URL `http://localhost:47615/trello`, and the scopes Read boards, Write boards and Read members. An API key and token also work, but they open your whole account.
 - **Google Calendar:** a Google Cloud project with the Calendar API on and an OAuth client of type **Desktop app**.
 
 For a demo at any hour, start the sample clock in a free window: `DREAM_STRIDE_NOW=2026-12-22T20:31 npm start`
