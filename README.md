@@ -39,11 +39,11 @@ Real runs of `qwen3.5:9b` on a Mac with an M4 Pro, using invented sample data.
 
 | Request and full log | Queries | Tools used, in order |
 | --- | --- | --- |
-| [What should I work on in this free hour?](logs/1-free-slot.md) | 4 | `list_goals`, `find_cards`, `suggest_card` |
+| [What should I work on in this free hour?](logs/1-free-slot.md) | 7 | `list_goals`, `find_cards`, `suggest_card`, `suggest_extra_time` (error, then handled), `suggest_extra_time` |
 | [Check my deadlines](logs/2-deadline-needs-extra-time.md) | 9 | `find_cards`, `get_free_time`, `list_goals`, `suggest_card`, `suggest_extra_time` (error, then handled), `suggest_extra_time` (error, then handled), `suggest_extra_time` |
 | [Log what I said I did](logs/3-log-my-words.md) | 4 | `list_goals`, `log_work`, `log_work` |
-| [Review my day](logs/4-review-the-day.md) | 2 | `summarize_time`, `check_balance` |
-| [Find me extra time (but the weekly limit is reached)](logs/5-family-first.md) | 4 | `get_free_time`, `find_cards`, `suggest_extra_time` (error, then handled) |
+| [Review my day](logs/4-review-the-day.md) | 3 | `summarize_time`, `check_balance` |
+| [Find me extra time (but the weekly limit is reached)](logs/5-family-first.md) | 4 | `find_cards`, `get_free_time`, `suggest_extra_time` (error, then handled) |
 | [I want to work on my running plan tonight](logs/6-my-own-idea.md) | 6 | `find_cards` (error, then handled), `find_cards`, `list_goals`, `get_free_time`, `suggest_card` |
 
 `npm run examples` runs them again. A small local model varies, so the steps can differ.
@@ -62,6 +62,6 @@ It starts with sample cards. Connect your own in **Settings**:
 - **Trello:** an app from [trello.com/apps/admin](https://trello.com/apps/admin) with a public [OAuth 2.0 client](https://developer.atlassian.com/cloud/trello/guides/rest-api/oauth-2-client-configuration/), the callback URL `http://localhost:47615/trello`, and the scopes Read boards, Write boards and Read members. An API key and token also work, but they open your whole account.
 - **Google Calendar:** a Google Cloud project with the Calendar API on and an OAuth client of type **Desktop app**.
 
-For a demo at any hour, start the sample clock in a free window: `DREAM_STRIDE_NOW=2026-12-22T20:31 npm start`
+For a demo at any hour, run `npm run demo`. It uses invented goals and cards at 20:31 on a Tuesday, and never loads your own data.
 
 `npm test` runs the tests. See [PRIVACY.md](PRIVACY.md) for what is stored and sent. MIT licence.

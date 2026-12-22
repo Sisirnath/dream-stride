@@ -54,6 +54,8 @@ function findGoal(ctx, id) {
 }
 const slot = (s) => ({ day: weekday(s.start), start: stamp(s.start), end: stamp(s.end), minutes: Math.round((s.end - s.start) / MIN) });
 
+const hm = (m) => [m >= 60 && `${Math.floor(m / 60)} h`, (m % 60 || !m) && `${m % 60} min`].filter(Boolean).join(" ");
+
 export const TOOLS = [
   {
     name: "get_free_time",
@@ -121,13 +123,16 @@ export const TOOLS = [
         const near = slots.filter((s) => s.end > ctx.now).map((s) => `${stamp(s.start)} to ${stamp(s.end)}`).join(", ");
         throw new ToolError(`${a.start} for ${length} minutes doesn't fit the user's free time. ${near ? `Free that day: ${near}.` : "Nothing is free that day. Call get_free_time for other days."}`);
       }
-      await ctx.suggest({ kind: "card", cardId: card.id, title: card.name, board: card.board, list: card.list, url: card.url, due: card.due, start, end, goalId: goal?.id || null, reason: String(a.reason || "").slice(0, 300) });
       const b = weekBalance(ctx.entries, ctx.goals, ctx.settings, ctx.now);
       const left = daysLeft(card, ctx.now);
       const free = freeBefore(ctx, card.due);
       const work = Number(a.work_left_minutes) || 0;
       const short = left !== null && left <= 7 && !b.over && work > free;
-      return { shown_to_user: true, card: card.name, start: stamp(start), end: stamp(end), ...(b.over ? { tell_the_user: `They are at ${b.hours} of ${b.limit} project hours this week${b.principle ? ` and said "${b.principle}"` : ""}. Mention it, and don't propose any extra time.` } : {}), ...(short ? { time_is_short: `About ${work} minutes of work are left, but only ${free} free minutes before the deadline. Call suggest_extra_time now.` } : {}) };
+      // Small models get sums wrong, so when time is short the user reads these numbers, not the model's sentence.
+      const facts = `About ${hm(work)} of work is left, and you have ${hm(free)} free before the deadline.`;
+      if (short) ctx.short = { cardId: card.id, facts };
+      await ctx.suggest({ kind: "card", cardId: card.id, title: card.name, board: card.board, list: card.list, url: card.url, due: card.due, start, end, goalId: goal?.id || null, reason: short ? facts : String(a.reason || "").slice(0, 300) });
+      return { shown_to_user: true, card: card.name, start: stamp(start), end: stamp(end), ...(b.over ? { tell_the_user: `They are at ${b.hours} of ${b.limit} project hours this week${b.principle ? ` and said "${b.principle}"` : ""}. Mention it, and don't propose any extra time.` } : {}), ...(short ? { time_is_short: `${facts} Call suggest_extra_time now.` } : {}) };
     },
   },
   {
@@ -161,8 +166,9 @@ export const TOOLS = [
       if (inJob && (hour < 11.5 || hour + length / 60 > 13.5 || length > 30)) {
         throw new ToolError(`That is during the user's job (${job.start} to ${job.end}). Only lunch can be used there: at most 30 minutes, between 11:30 and 13:30. Try again with minutes set to 30.`);
       }
-      await ctx.suggest({ kind: "extra", cardId: card.id, title: card.name, board: card.board, list: card.list, url: card.url, due: card.due, start, end, goalId: matchGoal(card, ctx.goals)?.id || null, idea: String(a.idea || "").slice(0, 80), reason: String(a.reason || "").slice(0, 300) });
-      return { shown_to_user: true, idea: a.idea, start: stamp(start), end: stamp(end) };
+      const reason = ctx.short?.cardId === card.id ? `${ctx.short.facts} This adds ${hm(length)}.` : String(a.reason || "").slice(0, 300);
+      await ctx.suggest({ kind: "extra", cardId: card.id, title: card.name, board: card.board, list: card.list, url: card.url, due: card.due, start, end, goalId: matchGoal(card, ctx.goals)?.id || null, idea: String(a.idea || "").slice(0, 80), reason });
+      return { shown_to_user: true, idea: a.idea, start: stamp(start), end: stamp(end), reason_shown: reason };
     },
   },
   {

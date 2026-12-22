@@ -111,4 +111,4 @@ Sent to the model: the tool list and 8 messages (instructions, goal and everythi
 
 **Final answer**
 
-I logged your two activities: fixing the Roamly crash for 40 minutes and reading about app store rules for 20 minutes. Both were estimated since you didn't provide exact times.
+I logged your two activities: fixing the Roamly crash for 40 minutes and reading about app store rules for 20 minutes. Both were estimated since you didn't specify exact times, dividing the hour sensibly between them.

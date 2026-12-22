@@ -52,7 +52,7 @@ Sent to the model: the tool list and 4 messages (instructions, goal and everythi
       "due": "2026-12-24",
       "days_left": 2,
       "free_minutes_before_due": 300,
-      "notes": "About 3 hours left. The code is done."
+      "notes": "About 6 hours left. The code is done."
     },
     {
       "card_id": "c2",
@@ -197,7 +197,7 @@ Sent to the model: the tool list and 10 messages (instructions, goal and everyth
   "minutes": 60,
   "work_left_minutes": 0,
   "goal_id": "g3",
-  "reason": "This card helps you plan your January training for the half marathon goal. You have 60 minutes free tonight."
+  "reason": "This card helps you plan your training for the half marathon goal. You have 60 minutes free tonight."
 }
 ```
 
@@ -218,4 +218,4 @@ Sent to the model: the tool list and 12 messages (instructions, goal and everyth
 
 **Final answer**
 
-I suggested the card "Plan training weeks for January" for your 60-minute free slot tonight from 20:30 to 21:30. This will help you prepare your January training schedule for your half marathon goal.
+I suggested "Plan training weeks for January" for tonight from 20:30 to 21:30. This card helps you prepare your running schedule for the half marathon goal. You can accept or decline this suggestion.

@@ -16,7 +16,7 @@ const day = [done("Wrote the README", "producing", "06:00", "06:50", "g2"), done
 
 const EXAMPLES = [
   { name: "free-slot", now: at("20:30"), goal: GOALS.next({ from: at("20:30"), to: at("21:30") }) },
-  { name: "deadline-needs-extra-time", now: at("21:35"), notes: "About 5 hours left. The code is done.", goal: GOALS.week() },
+  { name: "deadline-needs-extra-time", now: at("21:35"), goal: GOALS.week() },
   { name: "log-my-words", now: at("21:30"), goal: GOALS.log({ from: at("20:30"), to: at("21:30"), note: "First I fixed the crash in Roamly, took about 40 minutes, and then I read about app store rules." }) },
   { name: "review-the-day", now: at("21:40"), entries: day, goal: GOALS.review() },
   { name: "family-first", now: at("21:40"), entries: [...day, done("Coded all of Monday evening", "producing", "10:00", "23:30", "g1", -1), done("Coded at night", "producing", "00:00", "05:00", "g1")], goal: "The course assignment is due on Thursday. Find me extra time tomorrow." },
@@ -26,11 +26,11 @@ const EXAMPLES = [
 const only = process.argv[2];
 const picked = EXAMPLES.map((e, i) => ({ ...e, n: i + 1 })).filter((e) => !only || String(e.n) === only);
 mkdirSync(new URL(".", import.meta.url), { recursive: true });
-for (const { n, name, now, goal, notes, entries = [] } of picked) {
+for (const { n, name, now, goal, entries = [] } of picked) {
   const shown = [];
   const ctx = {
     now, settings: { ...DEFAULTS.settings, principle: "Family first" }, goals: SAMPLE_GOALS, entries: structuredClone(entries), busy: sampleEvents(now),
-    cards: sampleCards(now).map((c, i) => ({ ...c, ref: `c${i + 1}`, ...(notes && i === 0 ? { desc: notes } : {}) })), skip: [], suggest: async (s) => shown.push(s), log: async (e) => ctx.entries.push(e),
+    cards: sampleCards(now).map((c, i) => ({ ...c, ref: `c${i + 1}` })), skip: [], suggest: async (s) => shown.push(s), log: async (e) => ctx.entries.push(e),
   };
   const started = Date.now();
   const steps = [];

@@ -102,6 +102,7 @@ test("when a deadline can't be made, code says so and the model is held to it", 
   assert.equal(run.steps.filter((s) => s.type === "reminder").length, 1);
   assert.match(run.steps.find((s) => s.result?.error).result.error, /minutes set to 30.*Nothing was shown/);
   assert.deepEqual(ctx.suggestions.map((s) => s.kind), ["card", "extra"]);
+  assert.match(ctx.suggestions[1].reason, /^About 10 h of work is left, and you have .* free before the deadline\. This adds 30 min\.$/);
 });
 test("the companion speaks up at the right moments, once", () => {
   const s = { settings, busy: [], entries: [], asked: {}, active: null };

@@ -11,7 +11,7 @@ export const SAMPLE_GOALS = [
 export function sampleCards(now) {
   const due = (days) => atClock(addDays(startOfDay(now), days), "23:00");
   const rows = [
-    ["Submit the course assignment: record video and write README", "Learning", "This week", due(2), "About 3 hours left. The code is done."],
+    ["Submit the course assignment: record video and write README", "Learning", "This week", due(2), "About 6 hours left. The code is done."],
     ["Roamly: write the landing page text", "Side project", "This week", due(6), "One page, three sections."],
     ["Roamly: fix the crash when a trip has no photos", "Side project", "Doing", null, "Happens on the second screen."],
     ["Plan training weeks for January", "Personal", "This week", null, "Four runs a week, one long."],

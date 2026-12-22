@@ -1,6 +1,6 @@
 # Example 1: free slot
 
-Sample data, clock set to the example's time. Queries to the model: 4. Tools: list_goals, find_cards, suggest_card.
+Sample data, clock set to the example's time. Queries to the model: 7. Tools: list_goals, find_cards, suggest_card, suggest_extra_time (error), suggest_extra_time.
 
 **User goal:** I'm free from 2026-12-22T20:30 to 2026-12-22T21:30. What should I work on? Suggest one card for that time.
 
@@ -73,7 +73,7 @@ Sent to the model: the tool list and 4 messages (instructions, goal and everythi
       "due": "2026-12-24",
       "days_left": 2,
       "free_minutes_before_due": 300,
-      "notes": "About 3 hours left. The code is done."
+      "notes": "About 6 hours left. The code is done."
     },
     {
       "card_id": "c2",
@@ -144,7 +144,7 @@ Sent to the model: the tool list and 6 messages (instructions, goal and everythi
   "card_id": "c1",
   "start": "2026-12-22T20:30",
   "minutes": 60,
-  "work_left_minutes": 180,
+  "work_left_minutes": 360,
   "goal_id": "g2",
   "reason": "This card is due in 2 days and helps you finish the AI agents course."
 }
@@ -157,7 +157,8 @@ Sent to the model: the tool list and 6 messages (instructions, goal and everythi
   "shown_to_user": true,
   "card": "Submit the course assignment: record video and write README",
   "start": "2026-12-22T20:30",
-  "end": "2026-12-22T21:30"
+  "end": "2026-12-22T21:30",
+  "time_is_short": "About 6 h of work is left, and you have 5 h free before the deadline. Call suggest_extra_time now."
 }
 ```
 
@@ -165,6 +166,66 @@ Sent to the model: the tool list and 6 messages (instructions, goal and everythi
 
 Sent to the model: the tool list and 8 messages (instructions, goal and everything since).
 
+**Model calls** `suggest_extra_time`
+
+```json
+{
+  "why": "I need to suggest extra time for a card due within 7 days when free time is too short.",
+  "card_id": "c1",
+  "start": "2026-12-23T08:00",
+  "minutes": 60,
+  "idea": "Start earlier at 8am on Wednesday",
+  "reason": "You have 5 hours free before the deadline but 6 hours of work left. Starting earlier will help you finish."
+}
+```
+
+**Tool error** from `suggest_extra_time`
+
+```json
+{
+  "error": "That is during the user's job (08:00 to 16:30). Only lunch can be used there: at most 30 minutes, between 11:30 and 13:30. Try again with minutes set to 30. Nothing was shown to the user."
+}
+```
+
+## Query 5
+
+Sent to the model: the tool list and 10 messages (instructions, goal and everything since).
+
+**Dream Stride reminds the model:** The time before that deadline is too short, and no extra time is on my screen yet. Call suggest_extra_time with one idea outside my own time, such as a shorter lunch.
+
+## Query 6
+
+Sent to the model: the tool list and 12 messages (instructions, goal and everything since).
+
+**Model calls** `suggest_extra_time`
+
+```json
+{
+  "why": "I need to suggest extra time for a card due within 7 days when free time is too short.",
+  "card_id": "c1",
+  "start": "2026-12-23T12:00",
+  "minutes": 30,
+  "idea": "Shorter lunch on Wednesday",
+  "reason": "You have 5 hours free before the deadline but 6 hours of work left. A shorter lunch will help you finish."
+}
+```
+
+**Tool result** from `suggest_extra_time`
+
+```json
+{
+  "shown_to_user": true,
+  "idea": "Shorter lunch on Wednesday",
+  "start": "2026-12-23T12:00",
+  "end": "2026-12-23T12:30",
+  "reason_shown": "About 6 h of work is left, and you have 5 h free before the deadline. This adds 30 min."
+}
+```
+
+## Query 7
+
+Sent to the model: the tool list and 14 messages (instructions, goal and everything since).
+
 **Final answer**
 
-I suggest you work on "Submit the course assignment: record video and write README" from 20:30 to 21:30. This card is due in 2 days and helps you finish the AI agents course.
+I suggested working on "Submit the course assignment: record video and write README" from 20:30 to 21:30 today, but there's not enough time since about 6 hours of work remains. I also proposed taking a shorter lunch on Wednesday at 12:00 for 30 minutes to help you finish.
