@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; media-src blob:; connect-src 'none'">
+<title>Daylog</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header>
+  <h1>Daylog</h1>
+  <nav aria-label="Views">
+    <button data-view="today" aria-pressed="true">Today</button>
+    <button data-view="agent" aria-pressed="false">Agent</button>
+    <button data-view="settings" aria-pressed="false">Settings</button>
+  </nav>
+</header>
+<main>
+  <div id="error" role="alert" hidden></div>
+  <section id="today" class="view">
+    <div id="goals"></div>
+    <div id="nudge" aria-live="polite"></div>
+    <div id="notice"></div>
+    <div id="focus" aria-live="polite"></div>
+    <div id="other"></div>
+    <div id="planned"></div>
+    <div id="day"></div>
+  </section>
+  <section id="agent" class="view" hidden><div id="steps"></div></section>
+  <section id="settings" class="view" hidden><div id="setgoals"></div><div id="settime"></div><div id="setconnect"></div></section>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
