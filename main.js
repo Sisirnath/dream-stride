@@ -1,4 +1,4 @@
-// Daylog's main process: window, menu bar icon, timer, and every action the window can ask for.
+// Dream Stride's main process: window, menu bar icon, timer, and every action the window can ask for.
 // The window itself has no access to files, keys or the network.
 
 import { app, BrowserWindow, Menu, Tray, Notification, ipcMain, nativeImage, safeStorage, session, shell, clipboard, powerMonitor } from "electron";
@@ -17,9 +17,9 @@ import { isDoneList } from "./src/cards.js";
 import { SAMPLE_GOALS, sampleCards, sampleEvents } from "./src/sample.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
-if (process.env.DAYLOG_DATA) app.setPath("userData", process.env.DAYLOG_DATA);
-// For demos: DAYLOG_NOW=2026-12-22T20:31 starts the clock there. It only works with the sample data.
-const demoShift = process.env.DAYLOG_NOW ? new Date(process.env.DAYLOG_NOW).getTime() - Date.now() : 0;
+if (process.env.DREAM_STRIDE_DATA) app.setPath("userData", process.env.DREAM_STRIDE_DATA);
+// For demos: DREAM_STRIDE_NOW=2026-12-22T20:31 starts the clock there. It only works with the sample data.
+const demoShift = process.env.DREAM_STRIDE_NOW ? new Date(process.env.DREAM_STRIDE_NOW).getTime() - Date.now() : 0;
 
 let store, win, tray, quitting = false;
 let cards = [], calendarBusy = [], fetchedAt = 0, google = null;
@@ -66,7 +66,7 @@ function view() {
 }
 const push = () => {
   if (win && !win.isDestroyed()) win.webContents.send("state", view());
-  tray?.setToolTip(active() ? `Daylog: ${active().title}` : "Daylog");
+  tray?.setToolTip(active() ? `Dream Stride: ${active().title}` : "Dream Stride");
 };
 
 let stopRun = null;
@@ -149,7 +149,7 @@ const actions = {
     suggestions = suggestions.filter((x) => x.id !== id);
     prompt = null;
     if (signedIn() && store.data.settings.addToCalendar) {
-      store.data.daylogCalendarId = await google.book(store.data.daylogCalendarId, { title: s.title, start: item.start, end: item.end, description: [s.reason, s.url].filter(Boolean).join("\n") });
+      store.data.ownCalendarId = await google.book(store.data.ownCalendarId, { title: s.title, start: item.start, end: item.end, description: [s.reason, s.url].filter(Boolean).join("\n") });
       store.save();
     }
   },
@@ -294,7 +294,7 @@ function notify(title, body, silent = false) {
 
 function createWindow() {
   win = new BrowserWindow({
-    width: 440, height: 780, minWidth: 380, minHeight: 480, title: "Daylog", titleBarStyle: "hiddenInset", backgroundColor: "#f6f4ef",
+    width: 440, height: 780, minWidth: 380, minHeight: 480, title: "Dream Stride", titleBarStyle: "hiddenInset", backgroundColor: "#f6f4ef",
     alwaysOnTop: store.data.settings.onTop, webPreferences: { preload: join(here, "preload.cjs"), contextIsolation: true, sandbox: true, nodeIntegration: false },
   });
   win.loadFile(join(here, "ui/index.html"));
@@ -303,7 +303,7 @@ function createWindow() {
   win.on("close", (e) => { if (!quitting) { e.preventDefault(); win.hide(); } }); // keeps running in the menu bar
 }
 
-if (!process.env.DAYLOG_DATA && !app.requestSingleInstanceLock()) app.quit();
+if (!process.env.DREAM_STRIDE_DATA && !app.requestSingleInstanceLock()) app.quit();
 else app.whenReady().then(async () => {
   store = openStore(app.getPath("userData"), safeStorage);
   const allowed = (perm) => perm === "media";
@@ -322,9 +322,9 @@ else app.whenReady().then(async () => {
 
   createWindow();
   tray = new Tray(nativeImage.createEmpty());
-  tray.setTitle("Daylog");
+  tray.setTitle("Dream Stride");
   tray.setContextMenu(Menu.buildFromTemplate([
-    { label: "Open Daylog", click: () => win.show() },
+    { label: "Open Dream Stride", click: () => win.show() },
     { label: "Suggest something", click: () => { win.show(); actions.suggest(); } },
     { type: "separator" },
     { label: "Quit", click: () => app.quit() },

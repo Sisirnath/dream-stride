@@ -67,7 +67,7 @@ export function freeSlots(settings, busy, from, to, minMinutes = 15) {
   return subtract(windowsBetween(settings, from, to), busy).filter((s) => s.end - s.start >= minMinutes * MIN);
 }
 
-/** The day-job hours, which Daylog never plans into without asking. */
+/** The day-job hours, which Dream Stride never plans into without asking. */
 export function jobBlocks({ job }, from, to) {
   if (!job?.days?.length) return [];
   return windowsBetween({ windows: [job] }, from, to);

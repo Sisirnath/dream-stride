@@ -1,5 +1,5 @@
 // Google sign-in for a desktop app (system browser, loopback address, PKCE) and two narrow permissions:
-// free/busy times without titles, and a calendar of Daylog's own.
+// free/busy times without titles, and a calendar of Dream Stride's own.
 
 import http from "node:http";
 import { createHash, randomBytes } from "node:crypto";
@@ -29,7 +29,7 @@ export async function signIn({ clientId, clientSecret, openBrowser }) {
       server.on("request", (req, res) => {
         const q = new URL(req.url, redirect).searchParams;
         if (q.get("state") !== state) return res.writeHead(404).end();
-        res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", Connection: "close" }).end("<p style='font:16px system-ui;padding:40px'>You can close this tab and go back to Daylog.</p>");
+        res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", Connection: "close" }).end("<p style='font:16px system-ui;padding:40px'>You can close this tab and go back to Dream Stride.</p>");
         q.get("code") ? ok(q.get("code")) : no(new Error("Google sign-in was cancelled."));
       });
     });
@@ -40,7 +40,7 @@ export async function signIn({ clientId, clientSecret, openBrowser }) {
     })}`);
     const data = await token({ client_id: clientId, client_secret: clientSecret, code: await code, code_verifier: verifier, grant_type: "authorization_code", redirect_uri: redirect });
     const granted = (data.scope || "").split(" ");
-    if (!SCOPES.every((s) => granted.includes(s))) throw new Error("Daylog needs both calendar permissions. Connect again and tick both boxes.");
+    if (!SCOPES.every((s) => granted.includes(s))) throw new Error("Dream Stride needs both calendar permissions. Connect again and tick both boxes.");
     return data.refresh_token;
   } finally {
     clearTimeout(timer);
@@ -68,9 +68,9 @@ export class GoogleCalendar {
     return cal.busy.map((b) => ({ start: Date.parse(b.start), end: Date.parse(b.end) }));
   }
 
-  /** Books on the "Daylog" calendar, and creates that calendar the first time. Returns its id. */
+  /** Books on the "Dream Stride" calendar, and creates that calendar the first time. Returns its id. */
   async book(calendarId, { title, start, end, description }) {
-    const id = calendarId || (await this.call("/calendars", { method: "POST", body: JSON.stringify({ summary: "Daylog" }) })).id;
+    const id = calendarId || (await this.call("/calendars", { method: "POST", body: JSON.stringify({ summary: "Dream Stride" }) })).id;
     const body = JSON.stringify({ summary: title, description, start: { dateTime: new Date(start).toISOString() }, end: { dateTime: new Date(end).toISOString() } });
     try {
       await this.call(`/calendars/${encodeURIComponent(id)}/events`, { method: "POST", body });

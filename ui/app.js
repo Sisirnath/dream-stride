@@ -36,7 +36,7 @@ function fail(message) { $("error").textContent = message || ""; $("error").hidd
 async function act(name, payload, button) {
   fail("");
   if (button) button.disabled = true;
-  const { error, value } = await window.daylog.act(name, payload);
+  const { error, value } = await window.dreamStride.act(name, payload);
   if (button) button.disabled = false;
   if (error) { fail(error); return undefined; }
   return value ?? true;
@@ -72,7 +72,7 @@ function note(key, label) {
       const text = await act("voice", { wav: await finish() });
       if (typeof text === "string") { drafts[key] = [drafts[key], text].filter(Boolean).join(" "); const now = document.querySelector(`[data-draft="${CSS.escape(key)}"]`); if (now) now.value = drafts[key]; }
       status.textContent = typeof text === "string" && text ? "Check the text before you save." : "I didn't hear anything.";
-    } catch (e) { stop = null; fail(e.name === "NotAllowedError" ? "Daylog can't use the microphone. Allow it in System Settings, Privacy & Security, Microphone." : e.message); status.textContent = ""; }
+    } catch (e) { stop = null; fail(e.name === "NotAllowedError" ? "Dream Stride can't use the microphone. Allow it in System Settings, Privacy & Security, Microphone." : e.message); status.textContent = ""; }
     mic.disabled = false;
   } }, "Speak");
   return h("div", {}, box, h("div", { className: "row" }, mic, status));
@@ -153,7 +153,7 @@ function render(state) {
     if (S.active) out.push(outcome(S.active));
     if (S.run?.busy) out.push(h("div", { className: "card" }, h("p", { className: "busy" }, lastCall?.args?.why || "Thinking on this computer"), h("button", { onclick: () => act("stop") }, "Stop")));
     out.push(...S.suggestions.map(suggestion));
-    if (answer) out.push(h("div", { className: "card" }, h("h2", {}, "Daylog says"), h("p", {}, answer), h("button", { className: "link", onclick: () => show("agent") }, "See how it got there")));
+    if (answer) out.push(h("div", { className: "card" }, h("h2", {}, "Dream Stride says"), h("p", {}, answer), h("button", { className: "link", onclick: () => show("agent") }, "See how it got there")));
     if (!S.active && !S.run?.busy && !S.suggestions.length) {
       out.push(h("div", { className: "card" },
         h("h3", {}, S.slot ? `You're free until ${time(S.slot.end)}` : S.next ? `Next free time: ${span(S.next.start, S.next.end)}` : "No free time in the next week"),
@@ -201,7 +201,7 @@ function step(s) {
   if (s.type === "thought") return h("div", { className: "step" }, h("p", {}, s.text));
   if (s.type === "call") { const { why, ...args } = s.args; return h("div", { className: "step call" }, h("strong", {}, "Calls "), h("code", {}, s.name), why && h("p", {}, why), json(args)); }
   if (s.type === "result") return h("div", { className: `step result ${s.result.error ? "err" : ""}` }, h("strong", {}, s.result.error ? "Tool error from " : "Result of "), h("code", {}, s.name), json(s.result));
-  return h("div", { className: `step ${s.type}` }, h("strong", {}, { final: "Answer", reminder: "Daylog reminds the model" }[s.type] || "Stopped"), h("p", {}, s.text));
+  return h("div", { className: `step ${s.type}` }, h("strong", {}, { final: "Answer", reminder: "Dream Stride reminds the model" }[s.type] || "Stopped"), h("p", {}, s.text));
 }
 
 function goalEditor() {
@@ -231,10 +231,10 @@ function timeEditor() {
   const check = (key, label) => h("p", {}, h("label", {}, h("input", { type: "checkbox", checked: s[key], onchange: (e) => { s[key] = e.target.checked; } }), ` ${label}`));
   return h("div", { className: "card" }, h("h2", {}, "My own time"), list,
     h("div", { className: "row end" }, h("button", { onclick: () => { s.windows.push({ days: [], start: "20:00", end: "21:00" }); paint(); } }, "Add a time")),
-    h("h2", { className: "row end" }, "My job, which Daylog leaves alone"), range(s.job),
-    check("prompts", "Speak up when I'm free and when time is up"), check("addToCalendar", "Add planned work to my “Daylog” calendar"), check("presence", "Notice when I'm at the computer. Only times are kept, never apps or windows"), check("onTop", "Keep the window on top"),
+    h("h2", { className: "row end" }, "My job, which Dream Stride leaves alone"), range(s.job),
+    check("prompts", "Speak up when I'm free and when time is up"), check("addToCalendar", "Add planned work to my “Dream Stride” calendar"), check("presence", "Notice when I'm at the computer. Only times are kept, never apps or windows"), check("onTop", "Keep the window on top"),
     h("label", { className: "field" }, "Most project hours in a week (0 for no limit)", h("input", { type: "number", min: 0, max: 100, value: String(s.weeklyLimit), oninput: (e) => { s.weeklyLimit = e.target.value; } })),
-    h("label", { className: "field" }, "What comes first, in your words. Daylog reminds you when you reach the limit", h("input", { value: s.principle, maxLength: 120, placeholder: "Family first", oninput: (e) => { s.principle = e.target.value; } })),
+    h("label", { className: "field" }, "What comes first, in your words. Dream Stride reminds you when you reach the limit", h("input", { value: s.principle, maxLength: 120, placeholder: "Family first", oninput: (e) => { s.principle = e.target.value; } })),
     h("button", { className: "primary", onclick: (e) => act("saveSettings", s, e.target) }, "Save times"));
 }
 
@@ -247,8 +247,8 @@ function connections() {
         : [h("p", { className: "soft" }, "The token gives full access to your Trello. It is stored encrypted on this computer and sent only to Trello."), secret("tkey", "API key"), secret("ttoken", "Token"),
           h("button", { className: "primary", onclick: connect("connectTrello", "tkey", "ttoken", () => ({ key: drafts.tkey, token: drafts.ttoken })) }, "Connect Trello")]),
     h("div", { className: "card" }, h("h2", {}, "Google Calendar"),
-      S.google ? [h("p", {}, "Connected. Daylog sees when you're busy, not what your events are."), h("button", { onclick: () => act("disconnect", { which: "google" }) }, "Disconnect")]
-        : [h("p", { className: "soft" }, "Your browser opens for the sign-in. Daylog sees when you're busy, not what your events are."), secret("gid", "Desktop client ID", "text"), secret("gsecret", "Client secret"),
+      S.google ? [h("p", {}, "Connected. Dream Stride sees when you're busy, not what your events are."), h("button", { onclick: () => act("disconnect", { which: "google" }) }, "Disconnect")]
+        : [h("p", { className: "soft" }, "Your browser opens for the sign-in. Dream Stride sees when you're busy, not what your events are."), secret("gid", "Desktop client ID", "text"), secret("gsecret", "Client secret"),
           h("button", { className: "primary", onclick: connect("connectGoogle", "gid", "gsecret", () => ({ id: drafts.gid, secret: drafts.gsecret })) }, "Connect Google")])];
 }
 
@@ -259,5 +259,5 @@ function show(view) {
   fail(""); scrollTo(0, 0);
 }
 for (const b of document.querySelectorAll("nav button")) b.addEventListener("click", () => show(b.dataset.view));
-window.daylog.onState(render);
-render(await window.daylog.state());
+window.dreamStride.onState(render);
+render(await window.dreamStride.state());

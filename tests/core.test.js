@@ -95,11 +95,12 @@ test("a model that only writes its suggestion is reminded once", async () => {
 test("when a deadline can't be made, code says so and the model is held to it", async () => {
   const call = (name, args) => ({ role: "assistant", content: "", tool_calls: [{ function: { name, arguments: { why: "x", card_id: "c1", reason: "r", ...args } } }] });
   const replies = [
-    call("suggest_card", { start: stamp(at("20:30")), minutes: 60, goal_id: "g2", work_left_minutes: 600 }), { role: "assistant", content: "Done." },
+    call("suggest_card", { start: stamp(at("20:30")), minutes: 60, goal_id: "g2", work_left_minutes: 600 }), call("suggest_extra_time", { start: stamp(at("12:00", 1)), minutes: 90, idea: "Long lunch" }), { role: "assistant", content: "Done." },
     call("suggest_extra_time", { start: stamp(at("12:00", 1)), minutes: 30, idea: "Shorter lunch" }), { role: "assistant", content: "Two ideas." }];
   const ctx = makeCtx();
   const run = await runAgent({ goal: "Go", mustSuggest: true, ctx, ask: async () => replies.shift() });
   assert.equal(run.steps.filter((s) => s.type === "reminder").length, 1);
+  assert.match(run.steps.find((s) => s.result?.error).result.error, /minutes set to 30.*Nothing was shown/);
   assert.deepEqual(ctx.suggestions.map((s) => s.kind), ["card", "extra"]);
 });
 test("the companion speaks up at the right moments, once", () => {
@@ -124,7 +125,7 @@ test("long computer time outside own time is asked about once, and job time isn'
   assert.equal(whatNow({ ...s, now: at("17:00"), presence: [{ start: at("15:00"), end: at("17:00") }] }), null);
   assert.equal(trackPresence([], at("12:00"), 600).length, 0);
 });
-test("at the weekly limit Daylog stops suggesting, and refuses extra time", async () => {
+test("at the weekly limit Dream Stride stops suggesting, and refuses extra time", async () => {
   const entries = [{ start: at("00:00", -1), end: at("20:00", -1), category: "producing" }];
   const s = { settings, busy: [], entries, asked: {}, active: null, goals: [] };
   const first = whatNow({ ...s, now: at("20:31") });

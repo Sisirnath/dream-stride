@@ -1,6 +1,6 @@
 # Example 4: review the day
 
-Sample data, clock set to the example's time. Queries to the model: 3. Tools: summarize_time, check_balance.
+Sample data, clock set to the example's time. Queries to the model: 2. Tools: summarize_time, check_balance.
 
 **User goal:** Review my day. Where did my own time go, by type of work and by goal, and what did I get done? Name one thing to do differently tomorrow, based only on the numbers. Call check_balance too, and if the limit is reached, remind me of my principle. Don't suggest a card.
 
@@ -14,7 +14,7 @@ Sent to the model: the tool list and 2 messages (instructions, goal and everythi
 
 ```json
 {
-  "why": "Reviewing where my own time went today to understand patterns and improve tomorrow",
+  "why": "Reviewing where my own time went today to understand my work patterns and what I accomplished",
   "from_date": "2026-12-22",
   "to_date": "2026-12-22"
 }
@@ -86,15 +86,11 @@ Sent to the model: the tool list and 2 messages (instructions, goal and everythi
 }
 ```
 
-## Query 2
-
-Sent to the model: the tool list and 4 messages (instructions, goal and everything since).
-
 **Model calls** `check_balance`
 
 ```json
 {
-  "why": "Checking this week's project hours against the user's weekly limit and principle"
+  "why": "Checking if I've reached my weekly project hours limit today to see if I need to remind myself of my principle"
 }
 ```
 
@@ -109,10 +105,10 @@ Sent to the model: the tool list and 4 messages (instructions, goal and everythi
 }
 ```
 
-## Query 3
+## Query 2
 
-Sent to the model: the tool list and 6 messages (instructions, goal and everything since).
+Sent to the model: the tool list and 5 messages (instructions, goal and everything since).
 
 **Final answer**
 
-You spent 50 minutes producing, 40 reading, and 20 reasoning today. Most of your time went to the AI agents course (90 minutes total this week), with only 20 minutes on the travel app beta and none on running. Tomorrow, start earlier or cut back on admin so you can fit more producing work for the beta launch. Your weekly limit isn't reached yet, and your principle is family first.
+Today you logged 110 minutes of your own time: 50 minutes producing (writing the README), 40 minutes reading (lecture 3), and 20 minutes reasoning (planning the beta). You spent 20 minutes on Launch the travel app beta, 90 minutes on Finish the AI agents course, and 0 minutes on Run a half marathon in May. Your weekly project hours are at 1.8 out of your 20-hour limit, so you haven't reached it yet. One thing to do differently tomorrow is to start earlier or take a shorter break to make room for more producing time, since that was only 45% of your logged work.

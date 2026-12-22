@@ -1,4 +1,4 @@
-// Everything Daylog remembers, in two files on this computer: plain data, and secrets encrypted
+// Everything Dream Stride remembers, in two files on this computer: plain data, and secrets encrypted
 // with a key from the system keychain. Nothing is sent anywhere from here.
 
 import { readFileSync, writeFileSync, renameSync, mkdirSync } from "node:fs";
@@ -32,12 +32,12 @@ export const DEFAULTS = {
   plan: [],
   presence: [],
   asked: {},
-  daylogCalendarId: "",
+  ownCalendarId: "",
 };
 
 export function openStore(dir, crypto) {
   mkdirSync(dir, { recursive: true });
-  const dataFile = join(dir, "daylog.json");
+  const dataFile = join(dir, "dream-stride.json");
   const secretFile = join(dir, "secrets.bin");
   const saved = JSON.parse(read(dataFile) || "{}");
   const data = { ...structuredClone(DEFAULTS), ...saved, settings: { ...structuredClone(DEFAULTS.settings), ...saved.settings } };
@@ -49,7 +49,7 @@ export function openStore(dir, crypto) {
     save: () => write(dataFile, JSON.stringify(data, null, 2)),
     secret: (name) => secrets[name] || "",
     setSecrets(values) {
-      if (!crypto.isEncryptionAvailable()) throw new Error("The system keychain isn't available, so Daylog can't store this safely.");
+      if (!crypto.isEncryptionAvailable()) throw new Error("The system keychain isn't available, so Dream Stride can't store this safely.");
       secrets = Object.fromEntries(Object.entries({ ...secrets, ...values }).filter(([, v]) => v));
       write(secretFile, crypto.encryptString(JSON.stringify(secrets)));
     },

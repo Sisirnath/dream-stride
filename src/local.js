@@ -8,7 +8,7 @@ import { OLLAMA } from "./agent.js";
 
 // Apps started from the Dock don't get the shell's PATH, so look in the usual places.
 const find = (name, extra = []) => [`/opt/homebrew/bin/${name}`, `/usr/local/bin/${name}`, ...extra].find(existsSync);
-const VOICE_MODEL = join(homedir(), ".daylog", "models", "ggml-small.bin");
+const VOICE_MODEL = join(homedir(), ".dream-stride", "models", "ggml-small.bin");
 let server = null;
 
 const models = async () => {
@@ -21,7 +21,7 @@ export async function ensureModel(model) {
   let have = await models().catch(() => null);
   if (!have && !server) {
     const bin = find("ollama", ["/Applications/Ollama.app/Contents/Resources/ollama"]);
-    if (!bin) return { ok: false, message: "Ollama isn't installed. Get it from ollama.com, then restart Daylog." };
+    if (!bin) return { ok: false, message: "Ollama isn't installed. Get it from ollama.com, then restart Dream Stride." };
     server = spawn(bin, ["serve"], { stdio: "ignore" });
     server.on("exit", () => { server = null; });
     server.on("error", () => { server = null; });
@@ -33,7 +33,7 @@ export async function ensureModel(model) {
   if (!have) return { ok: false, message: "Ollama didn't start. Open it yourself, then try again." };
   return have.includes(model) ? { ok: true, message: "" } : { ok: false, message: `The AI model is missing. Run this in a terminal: ollama pull ${model}` };
 }
-/** Stops only the server Daylog started itself. */
+/** Stops only the server Dream Stride started itself. */
 export const stopModel = () => server?.kill();
 
 export const voiceReady = () => Boolean(find("whisper-cli") && existsSync(VOICE_MODEL));
@@ -42,7 +42,7 @@ export const voiceReady = () => Boolean(find("whisper-cli") && existsSync(VOICE_
 export async function transcribe(wav) {
   const bin = find("whisper-cli");
   if (!bin || !existsSync(VOICE_MODEL)) throw new Error("Voice isn't set up yet. Type instead, or see the README.");
-  const dir = mkdtempSync(join(tmpdir(), "daylog-"));
+  const dir = mkdtempSync(join(tmpdir(), "dream-stride-"));
   try {
     const file = join(dir, "note.wav");
     writeFileSync(file, wav, { mode: 0o600 });

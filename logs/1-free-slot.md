@@ -14,7 +14,7 @@ Sent to the model: the tool list and 2 messages (instructions, goal and everythi
 
 ```json
 {
-  "why": "I need to see the user's goals to suggest a relevant card."
+  "why": "I need to know the user's goals to suggest a relevant card."
 }
 ```
 

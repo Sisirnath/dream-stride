@@ -11,7 +11,7 @@ export const OLLAMA = "http://127.0.0.1:11434";
 
 export function systemPrompt(ctx) {
   const days = Array.from({ length: 10 }, (_, i) => `${weekday(addDays(ctx.now, i))} ${dateKey(addDays(ctx.now, i))}${i === 0 ? " (today)" : i === 1 ? " (tomorrow)" : ""}`).join(", ");
-  return `You are Daylog, an agent for a busy professional. You help them finish what matters in the spare time around their job. You work by calling tools, one step at a time.
+  return `You are Dream Stride, an agent for a busy professional. You help them finish what matters in the spare time around their job. You work by calling tools, one step at a time.
 
 It is now ${weekday(ctx.now)} ${stamp(ctx.now)}. Days: ${days}.
 Their job is ${ctx.settings.job.start} to ${ctx.settings.job.end} on weekdays.
@@ -82,7 +82,7 @@ export async function runAgent({ goal, ctx, model = DEFAULT_MODEL, think, onStep
       }
       if (timeIsShort) {
         timeIsShort = false;
-        const reminder = "The time before that deadline is too short. Call suggest_extra_time with one idea outside my own time, such as a shorter lunch.";
+        const reminder = "The time before that deadline is too short, and no extra time is on my screen yet. Call suggest_extra_time with one idea outside my own time, such as a shorter lunch.";
         report({ type: "reminder", text: reminder });
         messages.push({ role: "user", content: reminder });
         continue;
@@ -97,7 +97,7 @@ export async function runAgent({ goal, ctx, model = DEFAULT_MODEL, think, onStep
       const result = await runTool(fn.name, fn.arguments, ctx);
       report({ type: "result", name: fn.name, result });
       if (result.time_is_short) timeIsShort = true;
-      if (fn.name === "suggest_extra_time") timeIsShort = false;
+      if (fn.name === "suggest_extra_time" && !result.error) timeIsShort = false;
       messages.push({ role: "tool", tool_name: fn.name, ...(id ? { tool_call_id: id } : {}), content: JSON.stringify(result) });
     }
   }
@@ -121,7 +121,7 @@ export function toMarkdown({ goal, model, steps }) {
     if (s.type === "thought") out.push(`**Model thinks:** ${s.text}`);
     if (s.type === "call") out.push(`**Model calls** \`${s.name}\``, json(s.args));
     if (s.type === "result") out.push(`**${s.result.error ? "Tool error" : "Tool result"}** from \`${s.name}\``, json(s.result));
-    if (s.type === "reminder") out.push(`**Daylog reminds the model:** ${s.text}`);
+    if (s.type === "reminder") out.push(`**Dream Stride reminds the model:** ${s.text}`);
     if (s.type === "final") out.push("**Final answer**", s.text);
     if (s.type === "stopped") out.push(`**Stopped:** ${s.text}`);
   }

@@ -159,7 +159,7 @@ export const TOOLS = [
       const { job } = ctx.settings;
       const inJob = job.days.includes(new Date(start).getDay()) && hour + length / 60 > toHour(job.start) && hour < toHour(job.end);
       if (inJob && (hour < 11.5 || hour + length / 60 > 13.5 || length > 30)) {
-        throw new ToolError(`That is during the user's job (${job.start} to ${job.end}). Only up to 30 minutes of lunch, between 11:30 and 13:30, can be used there.`);
+        throw new ToolError(`That is during the user's job (${job.start} to ${job.end}). Only lunch can be used there: at most 30 minutes, between 11:30 and 13:30. Try again with minutes set to 30.`);
       }
       await ctx.suggest({ kind: "extra", cardId: card.id, title: card.name, board: card.board, list: card.list, url: card.url, due: card.due, start, end, goalId: matchGoal(card, ctx.goals)?.id || null, idea: String(a.idea || "").slice(0, 80), reason: String(a.reason || "").slice(0, 300) });
       return { shown_to_user: true, idea: a.idea, start: stamp(start), end: stamp(end) };
@@ -221,7 +221,7 @@ export async function runTool(name, args, ctx) {
   try {
     return await tool.run(args || {}, ctx);
   } catch (e) {
-    if (e instanceof ToolError) return { error: e.message };
+    if (e instanceof ToolError) return { error: name.startsWith("suggest_") ? `${e.message} Nothing was shown to the user.` : e.message };
     return { error: `${name} failed: ${e.message}. Tell the user. Don't invent a result.` };
   }
 }

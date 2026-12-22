@@ -15,7 +15,7 @@ Sent to the model: the tool list and 2 messages (instructions, goal and everythi
 
 ```json
 {
-  "why": "I need to find which goal corresponds to fixing a crash in Roamly and reading about app store rules."
+  "why": "I need to know the user's goals to log their work activities correctly."
 }
 ```
 
@@ -57,12 +57,12 @@ Sent to the model: the tool list and 4 messages (instructions, goal and everythi
 
 ```json
 {
-  "why": "I need to log the user's work between 20:30 and 21:30 on Dec 22, 2026.",
+  "why": "I need to log the user's work activities from their note.",
   "activity": "Fixed the crash in Roamly",
   "category": "producing",
   "start": "2026-12-22T20:30",
   "end": "2026-12-22T21:10",
-  "goal_id": "g1"
+  "goal_id": "none"
 }
 ```
 
@@ -85,12 +85,12 @@ Sent to the model: the tool list and 6 messages (instructions, goal and everythi
 
 ```json
 {
-  "why": "I need to log the user's work between 21:10 and 21:30 on Dec 22, 2026.",
+  "why": "I need to log the user's work activities from their note.",
   "activity": "Read about app store rules",
   "category": "reading",
   "start": "2026-12-22T21:10",
   "end": "2026-12-22T21:30",
-  "goal_id": "g1"
+  "goal_id": "none"
 }
 ```
 
@@ -111,4 +111,4 @@ Sent to the model: the tool list and 8 messages (instructions, goal and everythi
 
 **Final answer**
 
-I logged your two activities: fixing the Roamly crash for 40 minutes and reading about app store rules for 20 minutes, both associated with your side goal of launching the travel app beta.
+I logged your two activities: fixing the Roamly crash for 40 minutes and reading about app store rules for 20 minutes. Both were estimated since you didn't provide exact times.

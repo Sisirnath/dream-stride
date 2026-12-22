@@ -1,4 +1,4 @@
-// Decides when Daylog should speak up. Pure logic, checked twice a minute by main.js.
+// Decides when Dream Stride should speak up. Pure logic, checked twice a minute by main.js.
 
 import { MIN, freeSlots, startOfDay, addDays, subtract, windowsBetween, jobBlocks } from "./time.js";
 import { weekBalance } from "./journal.js";

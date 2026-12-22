@@ -33,14 +33,14 @@ test("Trello: a bad token gives a clear message", async () => {
   await assert.rejects(new Trello("k", "t", async () => reply({}, 401)).openCards(), /didn't accept/);
 });
 test("store: remembers data, and secrets never reach the data file", () => {
-  const dir = mkdtempSync(join(tmpdir(), "daylog-test-"));
+  const dir = mkdtempSync(join(tmpdir(), "dream-stride-test-"));
   const crypto = { isEncryptionAvailable: () => true, encryptString: (s) => Buffer.from([...s].reverse().join("")), decryptString: (b) => [...b.toString()].reverse().join("") };
   const s = openStore(dir, crypto);
   s.data.goals.push({ id: "g1", title: "x" }); s.save(); s.setSecrets({ trelloToken: "very-secret" });
   const again = openStore(dir, crypto);
   assert.equal(again.data.goals.length, 1);
   assert.equal(again.secret("trelloToken"), "very-secret");
-  assert.ok(!readFileSync(join(dir, "daylog.json"), "utf8").includes("very-secret"));
+  assert.ok(!readFileSync(join(dir, "dream-stride.json"), "utf8").includes("very-secret"));
 });
 test("voice: the WAV header matches its data", () => {
   const wav = toWav(new Float32Array(1600));
