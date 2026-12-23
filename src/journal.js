@@ -11,7 +11,7 @@ export const CATEGORIES = {
   other: "anything else: errands, admin, family, breaks",
 };
 
-export const AREAS = { work: "Profession", side: "Side gig", health: "Health" };
+export const AREAS = { work: "Profession", side: "Side gig", family: "Family", health: "Health" };
 
 const mins = (e) => (e.end - e.start) / MIN;
 
@@ -40,14 +40,14 @@ export function goalProgress(goals, entries, now) {
   });
 }
 
-/** Hours on projects since Monday, against the limit you set. Health and "other" don't count as work. */
+/** Hours on projects since Monday, against the limit you set. Family, health and "other" don't count as work. */
 export function weekBalance(entries, goals, { weeklyLimit, principle }, now) {
   const d = new Date(now);
   d.setHours(0, 0, 0, 0);
   d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
-  const healthGoals = new Set(goals.filter((g) => g.area === "health").map((g) => g.id));
+  const ownGoals = new Set(goals.filter((g) => ["family", "health"].includes(g.area)).map((g) => g.id));
   const minutes = entries
-    .filter((e) => e.start >= d.getTime() && !["health", "other"].includes(e.category) && !healthGoals.has(e.goalId))
+    .filter((e) => e.start >= d.getTime() && !["health", "other"].includes(e.category) && !ownGoals.has(e.goalId))
     .reduce((n, e) => n + mins(e), 0);
   return { weekStart: d.getTime(), hours: Math.round(minutes / 6) / 10, limit: weeklyLimit, over: weeklyLimit > 0 && minutes >= weeklyLimit * 60, principle: principle || "" };
 }

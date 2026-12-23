@@ -6,7 +6,7 @@
 
 ## What it does
 
-- Your work, side gig and health goals stay on top, with the hours you've put into each.
+- Your work, side gig, family and health goals stay on top, with the hours you've put into each.
 - When a free window opens, it suggests one Trello card and says why. You can change the time, ask for another, or say what you'd rather do.
 - When time is up, you say or type what you did. Your words become a comment on the card, and **Finished** moves it to Done.
 - When a deadline doesn't fit, it proposes extra time, such as a shorter lunch. Nothing changes until you accept.

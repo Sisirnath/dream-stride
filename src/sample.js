@@ -6,6 +6,7 @@ export const SAMPLE_GOALS = [
   { id: "g1", area: "side", title: "Launch the travel app beta", period: "quarter", keywords: "roamly" },
   { id: "g2", area: "work", title: "Finish the AI agents course", period: "month", keywords: "course assignment lecture" },
   { id: "g3", area: "health", title: "Run a half marathon in May", period: "quarter", keywords: "run training" },
+  { id: "g4", area: "family", title: "Two free evenings a week together", period: "month", keywords: "family" },
 ];
 
 export function sampleCards(now) {
