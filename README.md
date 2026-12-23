@@ -2,6 +2,8 @@
 
 **Finish, don't just plan.** Dream Stride is a small desktop agent for busy professionals. It matches the spare time around your job with your Trello cards and your goals, asks what you got done, and keeps an honest log of your day. The AI runs on your own computer.
 
+**[Watch the 2.5 minute demo](https://youtu.be/w6I7Z-KOf6w)**, with sample data.
+
 <p><img src="assets/suggestion.png" width="260" alt="Dream Stride suggests a card for the free hour, below the user's goals"> <img src="assets/agent-steps.png" width="260" alt="Every tool call and result of the agent"> <img src="assets/family-first.png" width="260" alt="Dream Stride asks if computer time should count, and reminds the user of family first"></p>
 
 ## What it does
